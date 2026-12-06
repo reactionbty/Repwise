@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="A simple, installable four-day dumbbell and bodyweight workout tracker.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>Repwise — Workout Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#26334d;--text:#f4f7fb;--muted:#9aa8bd;--purple:#8b7cff;--green:#45d6a1;--orange:#ffbd69;--red:#ff7185;--radius:20px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% -10%,#20234c 0,transparent 40%),var(--bg);color:var(--text);min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer}.app{max-width:980px;margin:auto;padding:22px 18px 100px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#8b7cff,#5c4ce0);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 24px #6b5cff44}.brand h1{font-size:19px;margin:0;letter-spacing:-.5px}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:12px;font-weight:650}.btn.primary{background:var(--purple);border-color:var(--purple);color:#100e27}.btn.ghost{background:transparent}.btn:disabled{opacity:.35;cursor:not-allowed}.hero{background:linear-gradient(120deg,#29265a,#192b49 70%,#173d43);border:1px solid #454078;border-radius:24px;padding:22px;margin-bottom:18px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#9c8cff18;right:-55px;top:-65px}.eyebrow{font-size:11px;color:#c8c1ff;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.hero h2{font-size:clamp(24px,5vw,34px);letter-spacing:-1px;margin:8px 0}.hero p{margin:0;color:#c0c9da;font-size:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}.stat{background:#10182c88;border:1px solid #ffffff18;border-radius:15px;padding:12px}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:#b8c2d5}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px}.card h3{font-size:16px;margin:0 0 14px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.muted{color:var(--muted)}.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.day{border:1px solid var(--line);background:#0e1628;border-radius:14px;padding:12px 5px;text-align:center;color:var(--muted)}.day b{display:block;color:var(--text);font-size:13px}.day small{font-size:10px}.day.active{border-color:var(--purple);background:#292452;color:#d7d1ff;box-shadow:inset 0 0 0 1px #8b7cff44}.day.complete{border-color:#267b63;background:#12352f}.day.rest.active{border-color:var(--orange);background:#392b1a}.progress{height:8px;background:#263149;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--green));border-radius:20px;transition:width .2s}.exercise{border:1px solid var(--line);border-radius:15px;padding:14px;margin-top:10px;background:#0e1628}.exercise.done{border-color:#267b63;background:#102820}.exercise-top{display:flex;align-items:flex-start;gap:10px}.check{width:22px;height:22px;accent-color:var(--green);flex-shrink:0;margin-top:2px}.exercise h4{margin:0;font-size:14px}.exercise .meta{font-size:12px;color:var(--muted);margin-top:4px}.exercise-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0 32px}.field label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}.field input,.field textarea,.input{width:100%;background:#0a1120;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 10px;outline:none}.field input:focus,.input:focus{border-color:var(--purple)}.cycle-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.weight-row{display:flex;gap:8px}.weight-row input{min-width:0;flex:1}.history-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.history-item:last-child{border:0}.pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;background:#292452;color:#d8d2ff;font-size:11px;font-weight:700}.notice{font-size:12px;line-height:1.5;color:var(--muted)}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#f4f7fb;color:#111827;padding:11px 16px;border-radius:12px;font-weight:700;font-size:13px;box-shadow:0 8px 30px #0007;display:none;z-index:10}.tabs{display:flex;gap:8px;margin-bottom:16px;overflow:auto}.tab{white-space:nowrap}.tab.active{background:var(--purple);color:#100e27;border-color:var(--purple)}.panel{display:none}.panel.active{display:block}.bottom-nav{display:none}.empty{color:var(--muted);font-size:13px;text-align:center;padding:20px}.footer{text-align:center;color:#65738a;font-size:11px;padding:12px}
+@media(max-width:700px){.app{padding:16px 13px 92px}.grid{grid-template-columns:1fr}.top{margin-bottom:16px}.hero{padding:18px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:19px}.card{padding:15px}.days{gap:5px}.day{padding:10px 2px}.day b{font-size:12px}.day small{font-size:9px}.top-actions .btn{padding:9px 10px;font-size:12px}.bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#10182af2;border-top:1px solid var(--line);padding:9px max(10px,env(safe-area-inset-left)) calc(9px + env(safe-area-inset-bottom));z-index:5;justify-content:space-around;backdrop-filter:blur(16px)}.bottom-nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px}.bottom-nav button.active{color:#c5bdff}.bottom-nav span{display:block;font-size:19px;margin-bottom:3px}.desktop-tabs{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">↗</div><div><h1>Repwise</h1><p>YOUR PERSONAL TRAINING LOG</p></div></div>
+ <div class="top-actions"><button class="btn ghost" id="installBtn" hidden>＋ Install</button><button class="btn" id="exportBtn">Export</button></div>
+</header>
+<section class="hero">
+ <div class="eyebrow">BUILD • TRACK • IMPROVE</div>
+ <h2>Stronger, one session at a time.</h2>
+ <p>Four training days, one recovery day. Your progress stays saved on this device.</p>
+ <div class="stats">
+  <div class="stat"><strong id="overallPct">0%</strong><span>Cycle progress</span></div>
+  <div class="stat"><strong id="sessionsDone">0/4</strong><span>Sessions done</span></div>
+  <div class="stat"><strong id="currentCycle">1</strong><span>Current cycle</span></div>
+ </div>
+</section>
+<div class="tabs desktop-tabs">
+ <button class="btn tab active" data-panel="training">Training</button><button class="btn tab" data-panel="progress">Progress</button><button class="btn tab" data-panel="guide">Training guide</button>
+</div>
+<main>
+<section class="panel active" id="training">
+ <div class="card">
+  <div class="section-head"><h3>Training cycle</h3><span class="pill">4 days on · 1 day off</span></div>
+  <div class="days" id="dayButtons"></div>
+  <p class="notice" id="dayHint" style="margin:12px 0 0">Select a training day to view your exercises.</p>
+ </div>
+ <div class="grid">
+  <div class="card">
+   <div class="section-head"><div><div class="muted" id="dayKicker" style="font-size:11px">DAY 1</div><h3 id="workoutTitle" style="margin:3px 0 0">Chest + Triceps</h3></div><span class="pill" id="dayCount">0/4 done</span></div>
+   <div class="progress"><span id="dayProgress" style="width:0%"></span></div>
+   <div id="exerciseList"></div>
+   <div class="cycle-actions"><button class="btn primary" id="finishDayBtn">Complete workout</button><button class="btn" id="resetDayBtn">Reset day</button></div>
+  </div>
+  <aside>
+   <div class="card">
+    <h3>Today's focus</h3><p class="notice" id="focusText">Controlled reps. Leave 2–3 good reps in reserve. Rest 60–120 seconds between sets.</p>
+    <div style="height:12px"></div>
+    <h3>Body weight</h3><div class="weight-row"><input class="input" type="number" id="weightInput" step=".1" min="1" placeholder="e.g. 50.0"><button class="btn primary" id="saveWeight">Save</button></div><p class="notice">Log your weight under similar conditions, ideally in the morning. Aim for a gradual upward trend.</p>
+   </div>
+   <div class="card"><h3>Quick reminders</h3><p class="notice">• Warm up for 5–7 minutes.<br>• Use a weight you can control.<br>• Stop if you feel sharp pain.<br>• Eat enough and sleep 7–9 hours.</p></div>
+  </aside>
+ </div>
+</section>
+<section class="panel" id="progress">
+ <div class="grid">
+  <div class="card"><h3>Body-weight history</h3><div id="weightHistory" class="empty">No weigh-ins yet. Add your first entry in Training.</div></div>
+  <div class="card"><h3>Workout history</h3><div id="workoutHistory" class="empty">Completed sessions will appear here.</div></div>
+ </div>
+ <div class="card"><div class="section-head"><h3>Your data</h3><button class="btn" id="backupBtn">Download backup</button></div><p class="notice">Your logs are stored locally in this browser. Export a backup before changing phones or clearing browser data.</p><button class="btn ghost" id="clearBtn">Clear all app data</button></div>
+</section>
+<section class="panel" id="guide">
+ <div class="card"><h3>How to use your dumbbells</h3><p class="notice">Suggested starting loads are estimates. Choose a lighter load whenever your form changes or you cannot complete the target reps with control.</p>
+ <div id="weightGuide"></div></div>
+ <div class="card"><h3>Progressive overload</h3><p class="notice">Start at the lower end of the rep range. When you can complete every set at the upper end with good technique and 2–3 reps left, increase the load by the smallest available amount. If you cannot increase the load, add reps slowly.</p></div>
+ <div class="card"><h3>Recovery & nutrition</h3><p class="notice">For a 50 kg starting body weight, a practical protein target is roughly 80–100 g/day. Eat a modest calorie surplus, keep meals consistent, and assess weight trends over 2–3 weeks rather than reacting to one day's reading. Take an extra rest day if you are unusually sore or fatigued.</p></div>
+</section>
+</main>
+<div class="footer">Repwise · Your data stays on this device</div>
+</div>
+<nav class="bottom-nav"><button class="active" data-nav="training"><span>◈</span>Train</button><button data-nav="progress"><span>▥</span>Progress</button><button data-nav="guide"><span>ⓘ</span>Guide</button></nav>
+<div class="toast" id="toast"></div>
+<script>
+const plans=[
+ {name:"Chest + Triceps",focus:"Push with control. Keep your wrists stacked and avoid bouncing your arms off the floor.",items:[
+  ["Dumbbell Floor Press","3 × 10–12","6 kg each"],["Push-ups","2 × 8–12","Bodyweight"],["Overhead Triceps Extension","2 × 10–12","4 kg"],["Dumbbell Squeeze Press","2 × 12","4 kg each"]]},
+ {name:"Back + Biceps",focus:"Keep your back neutral and pull with your elbows. Avoid swinging during curls.",items:[
+  ["One-Arm Dumbbell Row","3 × 10 each arm","6–10 kg"],["Bent-over Dumbbell Row","2 × 12","4–6 kg each"],["Dumbbell Bicep Curl","3 × 10–12","4 kg each"],["Hammer Curl","2 × 12","4 kg each"]]},
+ {name:"Legs + Core",focus:"Move through a comfortable range. Keep your spine neutral during Romanian deadlifts.",items:[
+  ["Goblet Squat","3 × 10–12","10 kg"],["Romanian Deadlift","2 × 10–12","6 kg each"],["Standing Calf Raises","2 × 15","Bodyweight"],["Dead Bug","2 × 10 each side","Bodyweight"]]},
+ {name:"Shoulders + Forearms",focus:"Use light, controlled loads for wrist work. Stop if you feel wrist pain.",items:[
+  ["Dumbbell Shoulder Press","3 × 10","4 kg each"],["Dumbbell Lateral Raise","2 × 12","Start lighter if needed"],["Wrist Curl","2 × 15","Light weight"],["Reverse Wrist Curl","2 × 15","Light weight"]]}
+];
+const restName="Recovery day";
+const KEY="repwise_v1";
+let state=load(), selectedDay=0, deferredPrompt=null;
+function fresh(){return {cycle:1,checks:{},logs:[],weights:[],lastWeight:""}}
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function key(d,i){return `${state.cycle}-${d}-${i}`}
+function isDone(d,i){return !!state.checks[key(d,i)]}
+function countDay(d){return plans[d].items.filter((_,i)=>isDone(d,i)).length}
+function totalDone(){return plans.reduce((n,p,d)=>n+countDay(d),0)}
+function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+function render(){
+ const total=16,done=totalDone(),sessions=plans.filter((_,d)=>countDay(d)===4).length;
+ document.getElementById("overallPct").textContent=Math.round(done/total*100)+"%";
+ document.getElementById("sessionsDone").textContent=sessions+"/4";
+ document.getElementById("currentCycle").textContent=state.cycle;
+ document.getElementById("dayButtons").innerHTML=plans.map((p,d)=>`<button class="day ${selectedDay===d?"active":""} ${countDay(d)===4?"complete":""}" data-day="${d}"><b>DAY ${d+1}</b><small>${["Push","Pull","Legs","Shoulders"][d]}</small><small>${countDay(d)}/4</small></button>`).join("")+`<button class="day rest" data-rest><b>DAY 5</b><small>REST</small><small>↻</small></button>`;
+ document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;render()});
+ document.querySelector("[data-rest]").onclick=()=>toast("Recovery day: rest, eat well and hydrate.");
+ let p=plans[selectedDay];document.getElementById("dayKicker").textContent="DAY "+(selectedDay+1);
+ document.getElementById("workoutTitle").textContent=p.name;document.getElementById("dayCount").textContent=countDay(selectedDay)+"/4 done";
+ document.getElementById("dayProgress").style.width=(countDay(selectedDay)/4*100)+"%";
+ document.getElementById("focusText").textContent=p.focus;
+ document.getElementById("exerciseList").innerHTML=p.items.map((it,i)=>`<div class="exercise ${isDone(selectedDay,i)?"done":""}"><div class="exercise-top"><input class="check" type="checkbox" ${isDone(selectedDay,i)?"checked":""} data-check="${i}" aria-label="Mark ${it[0]} complete"><div><h4>${it[0]}</h4><div class="meta">${it[1]} sets/reps · Suggested: ${it[2]}</div></div></div><div class="exercise-fields"><div class="field"><label>ACTUAL WEIGHT</label><input data-weight="${i}" value="${escapeHtml(state.lastWeight+""||"")}" placeholder="${it[2]}" /></div><div class="field"><label>REPS / NOTES</label><input data-note="${i}" placeholder="e.g. 12, 11, 10"></div></div></div>`).join("");
+ document.querySelectorAll("[data-check]").forEach(el=>el.onchange=()=>{state.checks[key(selectedDay,+el.dataset.check)]=el.checked;save()});
+ document.querySelectorAll("[data-weight]").forEach(el=>el.onchange=()=>{state.lastWeight=el.value;localStorage.setItem(KEY,JSON.stringify(state))});
+ document.querySelectorAll("[data-note]").forEach(el=>el.onchange=()=>{state.logs.push({date:new Date().toLocaleDateString(),cycle:state.cycle,day:selectedDay,exercise:plans[selectedDay].items[+el.dataset.note][0],note:el.value});localStorage.setItem(KEY,JSON.stringify(state))});
+ document.getElementById("weightInput").value=state.lastWeight||"";
+ document.getElementById("weightHistory").innerHTML=state.weights.length?state.weights.slice().reverse().map(w=>`<div class="history-item"><b>${w.kg} kg</b><span class="muted"> · ${w.date}</span></div>`).join(""):'<div class="empty">No weigh-ins yet.</div>';
+ document.getElementById("workoutHistory").innerHTML=state.logs.length?state.logs.slice().reverse().slice(0,20).map(l=>`<div class="history-item"><b>${escapeHtml(l.exercise)}</b><br><span class="muted">${l.note?escapeHtml(l.note)+" · ":""}${l.date} · Cycle ${l.cycle}</span></div>`).join(""):'<div class="empty">Completed workout notes will appear here.</div>';
+ document.getElementById("weightGuide").innerHTML=[["Floor press / rows","Start around 6 kg each; use 4 kg if needed."],["Goblet squat","Try 10 kg if you can maintain control."],["Curls / shoulder press","Start around 4 kg each."],["Lateral raises / wrist work","Use the lightest comfortable setting; 4 kg may be too heavy."],["Romanian deadlift","Start around 6 kg each and learn the hip hinge."]].map(x=>`<div class="history-item"><b>${x[0]}</b><br><span class="muted">${x[1]}</span></div>`).join("");
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("finishDayBtn").onclick=()=>{if(countDay(selectedDay)!==4){toast("Complete all four exercises first.");return}let exists=state.logs.some(l=>l.type==="session"&&l.cycle===state.cycle&&l.day===selectedDay);if(!exists)state.logs.push({type:"session",date:new Date().toLocaleDateString(),cycle:state.cycle,day:selectedDay,exercise:plans[selectedDay].name,note:"Workout completed"});save();toast("Workout completed. Great work!")};
+document.getElementById("resetDayBtn").onclick=()=>{if(confirm("Reset the checkboxes for this day?")){plans[selectedDay].items.forEach((_,i)=>delete state.checks[key(selectedDay,i)]);save()}};
+document.getElementById("saveWeight").onclick=()=>{let v=Number(document.getElementById("weightInput").value);if(!v||v<20||v>300){toast("Enter a valid body weight.");return}state.lastWeight=String(v);state.weights.push({kg:v,date:new Date().toLocaleDateString()});save();toast("Body weight saved.")};
+function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="repwise-backup.json";a.click();URL.revokeObjectURL(a.href)}
+document.getElementById("exportBtn").onclick=exportData;document.getElementById("backupBtn").onclick=exportData;
+document.getElementById("clearBtn").onclick=()=>{if(confirm("This permanently clears all workout checks, notes and weigh-ins on this device. Export a backup first if needed. Continue?")){state=fresh();selectedDay=0;save();toast("App data cleared.")}};
+function switchPanel(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll("[data-panel]").forEach(b=>b.classList.toggle("active",b.dataset.panel===id));document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===id));}
+document.querySelectorAll("[data-panel]").forEach(b=>b.onclick=()=>switchPanel(b.dataset.panel));document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>switchPanel(b.dataset.nav));
+if("serviceWorker" in navigator && location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
+document.getElementById("installBtn").onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installBtn").hidden=true};
+window.addEventListener("appinstalled",()=>toast("Repwise installed."));
+render();
+</script>
+</body></html>
