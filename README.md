@@ -27,3 +27,6 @@ Workout logs, settings and weigh-ins are stored in browser local storage on this
 
 ## Training note
 Suggested loads are starting estimates, not prescriptions. Use a load that allows controlled reps and stop any movement that causes pain.
+
+## Deployment
+The published site is served from the `main` branch root. A new commit triggers the GitHub Pages branch deployment.
