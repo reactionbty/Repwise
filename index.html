@@ -143,7 +143,7 @@ let timer=90;function paintTimer(){let e=$("timerDisplay");if(e)e.textContent=St
 function exportData(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="repwise-backup.json";a.click();URL.revokeObjectURL(a.href)}$("exportBtn").onclick=exportData;
 $("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x||!Array.isArray(x.sessions)||!Array.isArray(x.weights))throw Error();if(confirm("Replace current app data with this backup?")){state=Object.assign(fresh(),x);save();render();toast("Backup restored.")}}catch{toast("Invalid backup file.")}e.target.value=""};
 $("clearBtn").onclick=()=>{if(confirm("Delete all workout logs, weigh-ins and settings from this device?")){state=fresh();selected=0;save();render();toast("App data cleared.")}};
-function renderSettings(){let s=$("settings");if(s)$("themeSelect").value=state.theme}
+function renderSettings(){$("themeSelect").value=state.theme;$("restSelect").value=state.restSeconds;$("goalWeight").value=state.goalWeight||""}
 if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 let installPrompt=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;let b=$("installBtn");if(b)b.hidden=false});$("installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else toast("Use browser menu → Add to Home screen.")};
 render();applyTheme();renderSettings();
