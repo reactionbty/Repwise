@@ -122,6 +122,31 @@ body{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
  .bottom-nav{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
 }
 
+
+/* Final visual tokens and layout overrides */
+:root{--bg:#F2F7F0!important;--panel:#fff!important;--panel2:#EAF1E9!important;--line:#DCE7DF!important;--text:#093F59!important;--muted:#6F8584!important;--purple:#05628A!important;--green:#92BE05!important}
+:root[data-theme="dark"]{--bg:#10232B!important;--panel:#17313A!important;--panel2:#20414A!important;--line:#31535A!important;--text:#F2F7F0!important;--muted:#B2BFB3!important;--purple:#49A6C5!important;--green:#B2D83C!important}
+body{background:var(--bg)!important}
+.hero{background:linear-gradient(130deg,#05628A,#093F59)!important;border:0!important;border-radius:28px!important;box-shadow:0 14px 34px #093f5926!important;padding:28px!important}
+.hero h2{color:#fff!important;font-size:clamp(29px,5vw,40px)!important}
+.hero p{color:#D9E7E5!important}
+.hero .eyebrow{color:#D1DBB1!important}
+.stat{background:#ffffff18!important;border:1px solid #ffffff30!important;border-radius:17px!important}
+.stat strong{color:#fff!important}.stat span{color:#E0ECE8!important}
+.card{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:23px!important;box-shadow:0 8px 25px #093f590b!important}
+.btn.primary{background:#05628A!important;border-color:#05628A!important;color:#fff!important}
+.day{background:var(--panel2)!important;border:1px solid transparent!important;border-radius:15px!important}
+.day.active{background:#DCEEF1!important;border-color:#05628A!important;color:#05628A!important}
+.day.active b{color:#05628A!important}
+.day.complete{background:#EEF5D8!important;border-color:#D1DBB1!important}
+.exercise{background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important}
+.exercise.done{background:transparent!important}
+.field input,.field textarea,.input{background:var(--bg)!important;color:var(--text)!important;border:1px solid var(--line)!important}
+.pill{background:var(--panel2)!important;color:var(--muted)!important}
+.progress{background:var(--panel2)!important}.progress span{background:linear-gradient(90deg,#05628A,#92BE05)!important}
+.bottom-nav{background:var(--panel)!important;border-top:1px solid var(--line)!important}
+@media(max-width:700px){.hero{padding:21px!important}.app{padding-top:16px!important}}
+
 </style>
 </head>
 <body>
