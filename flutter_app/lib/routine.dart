@@ -45,7 +45,7 @@ class _RoutineScreenState extends State<RoutineScreen>{
  const SizedBox(height:16),
  for(final (i,day) in widget.days.indexed)
  Card(elevation:0,child:ExpansionTile(key:PageStorageKey(i),initiallyExpanded:i==widget.position,
- title:Text(day.name),subtitle:Text('Day ${i+1} · ${day.exercises.length} exercises · ${day.sets} sets'),
+ leading:Icon(day.exercises.isEmpty?Icons.bedtime_outlined:Icons.fitness_center,color:Theme.of(context).colorScheme.primary),title:Text(day.name),subtitle:Text('Day ${i+1} · ${day.exercises.length} exercises · ${day.sets} sets'),
  children:[
  for(final e in day.exercises)
  ListTile(title:Text(e.name),subtitle:Text('${e.sets} sets · ${e.low}–${e.high} reps · ${e.kg} kg'),onTap:()=>edit(day,old:e),trailing:IconButton(tooltip:'Remove ${e.name}',icon:const Icon(Icons.remove_circle_outline),onPressed:()async{final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Remove exercise?'),content:Text(e.name),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),TextButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Remove'))]));if(mounted&&ok==true)setState(()=>day.exercises.remove(e));})),
@@ -65,8 +65,8 @@ class _LibraryScreenState extends State<LibraryScreen>{
  return Scaffold(appBar:AppBar(title:const Text('Exercise library')),body:SafeArea(child:Column(children:[
  Padding(padding:const EdgeInsets.all(16),child:TextField(onChanged:(v)=>setState(()=>query=v.trim()),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Search exercises'))),
  Expanded(child:ListView(children:[
- if(filtered.isEmpty)const ListTile(title:Text('No matching exercises')),
- for(final name in filtered)ListTile(leading:const Icon(Icons.fitness_center),title:Text(name),onTap:()=>Navigator.pop(context,name)),
+ if(filtered.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Column(children:[Icon(Icons.search_off,size:40),SizedBox(height:12),Text('No matching exercises'),Text('Try another name or create a custom exercise.',textAlign:TextAlign.center)])),
+ for(final name in filtered)ListTile(leading:Icon(Icons.fitness_center,color:Theme.of(context).colorScheme.primary),title:Text(name),trailing:const Icon(Icons.chevron_right),onTap:()=>Navigator.pop(context,name)),
  if(query.isNotEmpty&&!widget.library.any((n)=>n.toLowerCase()==query.toLowerCase()))ListTile(leading:const Icon(Icons.add_circle_outline),title:Text('Create “$query”'),onTap:(){widget.library.add(query);widget.library.sort();Navigator.pop(context,query);}),
  ])),
  ])));
