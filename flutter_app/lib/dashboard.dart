@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'workout.dart';
 import 'routine.dart';
+import 'analytics.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key, required this.onSettings});
@@ -14,6 +15,10 @@ class _DashboardState extends State<Dashboard> {
   final days=defaultRoutine();
   final library=defaultLibrary();
   final history=<WorkoutDraft>[];
+  final metrics=<MetricLog>[];
+  final cardio=<CardioLog>[];
+  Future<void> openLog(String kind) async {await Navigator.push<void>(context,MaterialPageRoute(builder:(_)=>LogScreen(metrics:metrics,cardio:cardio,initial:kind)));if(mounted)setState((){});}
+  void openAnalytics(String name){final Widget screen=switch(name){'History'=>HistoryScreen(history:history,cardio:cardio,metrics:metrics),'Records'=>RecordsScreen(history:history),_=>ProgressScreen(history:history,metrics:metrics,cardio:cardio)};Navigator.push<void>(context,MaterialPageRoute(builder:(_)=>screen));}
   int position=0,cycle=1,cycleCompleted=0;
   RoutineDay get day=>days[position];
   double get progress=> (draft?.total??day.sets)==0?0:(draft?.completed??0)/(draft?.total??day.sets);
@@ -47,6 +52,12 @@ class _DashboardState extends State<Dashboard> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final now = DateTime.now();
+    final activity=ActivityData(history,cardio,now);
+    final weights=metrics.where((m)=>m.kind=='Body weight').toList()..sort((a,b)=>a.date.compareTo(b.date));
+    final daily=List.generate(7,(i)=>activity.setsOn(DateTime(now.year,now.month,now.day-6+i)));
+    final maxSets=daily.fold(1,(int a,int b)=>a>b?a:b);
+    final cycleTotal=days.where((d)=>d.exercises.isNotEmpty).length;
+    final cycleFraction=cycleTotal==0?0.0:(cycleCompleted/cycleTotal).clamp(0.0,1.0).toDouble();
     const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const weekdays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
     return Scaffold(
@@ -70,16 +81,16 @@ class _DashboardState extends State<Dashboard> {
             Row(children: [
               SizedBox(width: 100, height: 100, child: Stack(alignment: Alignment.center, children: [
                 for (final size in [100.0, 76.0, 52.0])
-                  SizedBox.square(dimension: size, child: CircularProgressIndicator(value: size==100 ? progress : 0, strokeWidth: 7, backgroundColor: colors.outlineVariant)),
-                Text('${((draft?.completed??0)/(draft?.total??day.sets)*100).round()}%', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  SizedBox.square(dimension: size, child: CircularProgressIndicator(value: size==100 ? progress : size==76 ? cycleFraction : activity.active/7, strokeWidth: 7, backgroundColor: colors.outlineVariant)),
+                Text('${(progress*100).round()}%', style: const TextStyle(fontWeight: FontWeight.w700)),
               ])),
               const SizedBox(width: 16),
               Expanded(child: Column(children: [
-                ProgressMetric(label:'Working sets', value:'${draft?.completed??0}/${draft?.total??9}', fraction:(draft?.completed??0)/(draft?.total??9)),
+                ProgressMetric(label:'Working sets', value:'${draft?.completed??0}/${draft?.total??day.sets}', fraction:progress),
                 SizedBox(height: 10),
                 ProgressMetric(label:'Cycle', value:'$cycleCompleted/${days.where((d)=>d.exercises.isNotEmpty).length}',fraction:days.every((d)=>d.exercises.isEmpty)?0:(cycleCompleted/days.where((d)=>d.exercises.isNotEmpty).length).clamp(0.0,1.0).toDouble()),
                 SizedBox(height: 10),
-                ProgressMetric(label:'Active days', value:'0/7'),
+                ProgressMetric(label:'Active days', value:'${activity.active}/7',fraction:activity.active/7),
               ])),
             ]),
             const SizedBox(height: 20),
@@ -87,24 +98,25 @@ class _DashboardState extends State<Dashboard> {
           ])),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: MetricTile(title:'Body weight', value:'— kg', subtitle:'Log weigh-in', icon:Icons.monitor_weight_outlined, onTap: () => pending(context,'Body weight'))),
+            Expanded(child: MetricTile(title:'Body weight', value:weights.isEmpty?'— kg':'${number(weights.last.value)} kg', subtitle:'Log weigh-in', icon:Icons.monitor_weight_outlined, onTap: () => openLog('Body weight'))),
             const SizedBox(width: 12),
-            Expanded(child: MetricTile(title:'Running', value:'0 km', subtitle:'Last 7 days', icon:Icons.directions_run, onTap: () => pending(context,'Cardio'))),
+            Expanded(child: MetricTile(title:'Running', value:'${number(activity.running)} km', subtitle:'Last 7 days', icon:Icons.directions_run, onTap: () => openLog('Running'))),
           ]),
           const SizedBox(height: 12),
           Surface(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [Expanded(child: Text('Training activity', style: theme.textTheme.titleMedium)), Text('7 DAYS', style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant))]),
             const SizedBox(height: 16),
-            const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Stat(value:'0', label:'Workouts'), Stat(value:'0', label:'Working sets'), Stat(value:'0/7', label:'Active days'),
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Stat(value:'${activity.week.length}', label:'Workouts'), Stat(value:'${activity.sets}', label:'Working sets'), Stat(value:'${activity.active}/7', label:'Active days'),
             ]),
             const SizedBox(height: 20),
             Row(children: List.generate(7, (i) {
-              final day = now.subtract(Duration(days: 6-i));
+              final day = DateTime(now.year,now.month,now.day-6+i);
               return Expanded(child: Column(children: [
-                Container(width: 18, height: 44, decoration: BoxDecoration(color: colors.outlineVariant.withOpacity(.45), borderRadius: BorderRadius.circular(5))),
+                Tooltip(message:'${daily[i]} working sets',child:Container(width:18,height:44,clipBehavior:Clip.antiAlias,decoration:BoxDecoration(color:colors.outlineVariant.withOpacity(.45),borderRadius:BorderRadius.circular(5)),child:Align(alignment:Alignment.bottomCenter,child:FractionallySizedBox(heightFactor:daily[i]/maxSets,widthFactor:1,child:ColoredBox(color:colors.primary))))),
                 const SizedBox(height: 6),
                 Text(weekdays[day.weekday-1].substring(0,2), style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant)),
+                Icon(Icons.circle,size:5,color:activity.cardioOn(day)?colors.primary:Colors.transparent),
               ]));
             })),
           ])),
@@ -114,10 +126,10 @@ class _DashboardState extends State<Dashboard> {
           for (final item in <(String,IconData)>[('My routine',Icons.fitness_center),('History',Icons.history),('Progress',Icons.show_chart),('Records',Icons.emoji_events_outlined)])
             Padding(padding: const EdgeInsets.only(bottom: 8), child: Material(
               color: colors.surface, borderRadius: BorderRadius.circular(12),
-              child: ListTile(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: Icon(item.$2,color: colors.primary), title: Text(item.$1), trailing: const Icon(Icons.chevron_right), onTap: item.$1=='My routine'?openRoutine:() => pending(context,item.$1)),
+              child: ListTile(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: Icon(item.$2,color: colors.primary), title: Text(item.$1), trailing: const Icon(Icons.chevron_right), onTap: item.$1=='My routine'?openRoutine:() => openAnalytics(item.$1)),
             )),
           const SizedBox(height: 8),
-          Text('Routine and sessions are in memory only. Weekly metrics and existing data are not connected yet.', style: TextStyle(fontSize: 12,color: colors.onSurfaceVariant)),
+          Text('Records are stored in memory only. Export and persistent storage are not yet available.', style: TextStyle(fontSize: 12,color: colors.onSurfaceVariant)),
         ]),
       ))),
     );
