@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
 import 'workout.dart';
+import 'routine.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key, required this.onSettings});
@@ -10,10 +11,23 @@ class Dashboard extends StatefulWidget {
 }
 class _DashboardState extends State<Dashboard> {
   WorkoutDraft? draft;
-  Future<void> openWorkout() async {
-    draft ??= WorkoutDraft.initial();
-    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => WorkoutScreen(draft:draft!)));
+  final days=defaultRoutine();
+  final library=defaultLibrary();
+  final history=<WorkoutDraft>[];
+  int position=0,cycle=1,cycleCompleted=0;
+  RoutineDay get day=>days[position];
+  double get progress=> (draft?.total??day.sets)==0?0:(draft?.completed??0)/(draft?.total??day.sets);
+  void advance(){position++;if(position==days.length){position=0;cycle++;cycleCompleted=0;}draft=null;}
+  Future<void> openRoutine() async {
+    if(draft!=null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Finish the active workout before editing the routine.')));return;}
+    await Navigator.push<void>(context,MaterialPageRoute(builder:(_)=>RoutineScreen(days:days,library:library,position:position)));
     if(mounted)setState((){});
+  }
+  Future<void> openWorkout() async {
+    if(day.exercises.isEmpty){final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Complete recovery?'),content:const Text('Advance to your next training day.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Complete'))]));if(mounted&&ok==true)setState(advance);return;}
+    draft ??= day.start();
+    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => WorkoutScreen(draft:draft!)));
+    if(mounted)setState((){if(draft?.finished==true){history.add(draft!);cycleCompleted++;advance();}});
   }
   void pending(BuildContext context, String feature) {
     showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(
@@ -48,28 +62,28 @@ class _DashboardState extends State<Dashboard> {
           ]),
           const SizedBox(height: 20),
           Surface(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [Expanded(child: Text('NEXT WORKOUT', style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700, fontSize: 11, letterSpacing: 1))), const Text('Cycle 1 · Day 1/5', style: TextStyle(fontSize: 11))]),
+            Row(children: [Expanded(child: Text(draft!=null?'IN PROGRESS':day.exercises.isEmpty?'RECOVERY':'NEXT WORKOUT', style: TextStyle(color: colors.primary, fontWeight: FontWeight.w700, fontSize: 11, letterSpacing: 1))), Text('Cycle $cycle · Day ${position+1}/${days.length}', style: const TextStyle(fontSize: 11))]),
             const SizedBox(height: 8),
-            Text('Chest + Triceps', style: theme.textTheme.titleLarge),
-            Text('4 exercises · 9 working sets', style: TextStyle(color: colors.onSurfaceVariant)),
+            Text(day.name, style: theme.textTheme.titleLarge),
+            Text('${day.exercises.length} exercises · ${draft?.total??day.sets} working sets', style: TextStyle(color: colors.onSurfaceVariant)),
             const SizedBox(height: 20),
             Row(children: [
               SizedBox(width: 100, height: 100, child: Stack(alignment: Alignment.center, children: [
                 for (final size in [100.0, 76.0, 52.0])
-                  SizedBox.square(dimension: size, child: CircularProgressIndicator(value: size==100 ? (draft?.completed??0)/(draft?.total??9) : 0, strokeWidth: 7, backgroundColor: colors.outlineVariant)),
-                Text('${((draft?.completed??0)/(draft?.total??9)*100).round()}%', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  SizedBox.square(dimension: size, child: CircularProgressIndicator(value: size==100 ? progress : 0, strokeWidth: 7, backgroundColor: colors.outlineVariant)),
+                Text('${((draft?.completed??0)/(draft?.total??day.sets)*100).round()}%', style: const TextStyle(fontWeight: FontWeight.w700)),
               ])),
               const SizedBox(width: 16),
               Expanded(child: Column(children: [
                 ProgressMetric(label:'Working sets', value:'${draft?.completed??0}/${draft?.total??9}', fraction:(draft?.completed??0)/(draft?.total??9)),
                 SizedBox(height: 10),
-                ProgressMetric(label:'Cycle', value:'0/4'),
+                ProgressMetric(label:'Cycle', value:'$cycleCompleted/${days.where((d)=>d.exercises.isNotEmpty).length}',fraction:days.every((d)=>d.exercises.isEmpty)?0:(cycleCompleted/days.where((d)=>d.exercises.isNotEmpty).length).clamp(0.0,1.0).toDouble()),
                 SizedBox(height: 10),
                 ProgressMetric(label:'Active days', value:'0/7'),
               ])),
             ]),
             const SizedBox(height: 20),
-            SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: draft?.finished==true?null:openWorkout, icon: const Icon(Icons.play_arrow_rounded), label: Text(draft?.finished==true?'Workout finished':draft==null?'Start workout':'Resume workout'))),
+            SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: openWorkout, icon: const Icon(Icons.play_arrow_rounded), label: Text(day.exercises.isEmpty?'Complete recovery':draft==null?'Start workout':'Resume workout'))),
           ])),
           const SizedBox(height: 12),
           Row(children: [
@@ -100,10 +114,10 @@ class _DashboardState extends State<Dashboard> {
           for (final item in <(String,IconData)>[('My routine',Icons.fitness_center),('History',Icons.history),('Progress',Icons.show_chart),('Records',Icons.emoji_events_outlined)])
             Padding(padding: const EdgeInsets.only(bottom: 8), child: Material(
               color: colors.surface, borderRadius: BorderRadius.circular(12),
-              child: ListTile(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: Icon(item.$2,color: colors.primary), title: Text(item.$1), trailing: const Icon(Icons.chevron_right), onTap: () => pending(context,item.$1)),
+              child: ListTile(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: Icon(item.$2,color: colors.primary), title: Text(item.$1), trailing: const Icon(Icons.chevron_right), onTap: item.$1=='My routine'?openRoutine:() => pending(context,item.$1)),
             )),
           const SizedBox(height: 8),
-          Text('Preview · Default routine and empty metrics. Existing data is not connected yet.', style: TextStyle(fontSize: 12,color: colors.onSurfaceVariant)),
+          Text('Routine and sessions are in memory only. Weekly metrics and existing data are not connected yet.', style: TextStyle(fontSize: 12,color: colors.onSurfaceVariant)),
         ]),
       ))),
     );
