@@ -18,10 +18,10 @@ class Exercise {
   bool skipped=false;
 }
 class WorkoutDraft {
-  WorkoutDraft(this.name,this.exercises);
+  WorkoutDraft(this.name,this.exercises,{DateTime? startedAt}):started=startedAt??DateTime.now();
   final String name;
   final List<Exercise> exercises;
-  final started=DateTime.now();
+  final DateTime started;
   DateTime? deadline;
   int paused=90;
   bool finished=false;
@@ -38,12 +38,15 @@ class WorkoutDraft {
 }
 
 class WorkoutScreen extends StatefulWidget {
-  const WorkoutScreen({super.key,required this.draft});
+  const WorkoutScreen({super.key,required this.draft,required this.onChanged});
   final WorkoutDraft draft;
+  final VoidCallback onChanged;
   @override
   State<WorkoutScreen> createState()=>_WorkoutScreenState();
 }
 class _WorkoutScreenState extends State<WorkoutScreen> {
+  @override
+  void setState(VoidCallback fn){super.setState(fn);widget.onChanged();}
   int focus=0;
   late final Timer ticker;
   WorkoutDraft get draft=>widget.draft;
@@ -56,9 +59,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     focus=next<0?0:next;
     ticker=Timer.periodic(const Duration(milliseconds:500),(_){
       if(!mounted)return;
-      setState((){
+      super.setState((){
         if(draft.deadline!=null&&draft.remaining==0){
-          draft.deadline=null;draft.paused=0;HapticFeedback.mediumImpact();
+          draft.deadline=null;draft.paused=0;HapticFeedback.mediumImpact();widget.onChanged();
         }
       });
     });
@@ -95,7 +98,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     if(s.done){HapticFeedback.selectionClick();draft.deadline=DateTime.now().add(const Duration(seconds:90));draft.paused=90;}
   });
   Future<void> finish()async{
-    final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Finish workout?'),content:Text('${draft.completed} of ${draft.total} working sets completed. This session is kept in memory only in this build.'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Continue')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Finish'))]));
+    final yes=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Finish workout?'),content:Text('${draft.completed} of ${draft.total} working sets completed. Incomplete sets will not count toward your records.'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Continue')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Finish'))]));
     if(mounted&&yes==true){draft.finished=true;draft.deadline=null;Navigator.pop(context);}
   }
   @override
@@ -146,7 +149,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         const SizedBox(height:16),
         Row(children:[Expanded(child:OutlinedButton(onPressed:focus>0?()=>setState(()=>focus--):null,child:const Text('Previous'))),const SizedBox(width:12),Expanded(child:FilledButton(onPressed:focus<draft.exercises.length-1?()=>setState(()=>focus++):draft.completed>0?finish:null,child:Text(focus<draft.exercises.length-1?'Next':'Finish')))]),
         const SizedBox(height:8),
-        const Text('Back returns to your draft. Drafts are not yet saved across app restarts.',style:TextStyle(fontSize:12)),
+        const Text('Back returns to your draft. Draft changes are saved locally.',style:TextStyle(fontSize:12)),
       ])),
     );
   }
