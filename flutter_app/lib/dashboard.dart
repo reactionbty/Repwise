@@ -108,7 +108,7 @@ class _DashboardState extends State<Dashboard> {
           Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('${weekdays[now.weekday-1]}, ${now.day} ${months[now.month-1]}', style: TextStyle(color: colors.onSurfaceVariant)),
-              Text('repwise.', style: theme.textTheme.headlineMedium),
+              Text.rich(TextSpan(text:'repwise',children:[TextSpan(text:'.',style:TextStyle(color:colors.primary))]),style:theme.textTheme.headlineMedium),
             ])),
             IconButton(tooltip: 'Settings', onPressed: backupSettings, icon: const Icon(Icons.settings_outlined)),
           ]),
@@ -122,7 +122,7 @@ class _DashboardState extends State<Dashboard> {
             Row(children: [
               SizedBox(width: 100, height: 100, child: Stack(alignment: Alignment.center, children: [
                 for (final size in [100.0, 76.0, 52.0])
-                  SizedBox.square(dimension: size, child: CircularProgressIndicator(value: size==100 ? progress : size==76 ? cycleFraction : activity.active/7, strokeWidth: 7, backgroundColor: colors.outlineVariant)),
+                  SizedBox.square(dimension: size, child: CircularProgressIndicator(value: size==100 ? progress : size==76 ? cycleFraction : activity.active/7, strokeWidth: 7, color:size==100?colors.primary:size==76?colors.tertiary:colors.secondary, backgroundColor: colors.outlineVariant, semanticsLabel:size==100?'Working sets':size==76?'Training cycle':'Active days')),
                 Text('${(progress*100).round()}%', style: const TextStyle(fontWeight: FontWeight.w700)),
               ])),
               const SizedBox(width: 16),
@@ -148,7 +148,7 @@ class _DashboardState extends State<Dashboard> {
             Row(children: [Expanded(child: Text('Training activity', style: theme.textTheme.titleMedium)), Text('7 DAYS', style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant))]),
             const SizedBox(height: 16),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Stat(value:'${activity.week.length}', label:'Workouts'), Stat(value:'${activity.sets}', label:'Working sets'), Stat(value:'${activity.active}/7', label:'Active days'),
+              Expanded(child:Stat(value:'${activity.week.length}', label:'Workouts')), Expanded(child:Stat(value:'${activity.sets}', label:'Working sets')), Expanded(child:Stat(value:'${activity.active}/7', label:'Active days')),
             ]),
             const SizedBox(height: 20),
             Row(children: List.generate(7, (i) {
@@ -170,7 +170,7 @@ class _DashboardState extends State<Dashboard> {
               child: ListTile(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: Icon(item.$2,color: colors.primary), title: Text(item.$1), trailing: const Icon(Icons.chevron_right), onTap: item.$1=='My routine'?openRoutine:() => openAnalytics(item.$1)),
             )),
           const SizedBox(height: 8),
-          Text(saveError?'Local save failed. Copy a backup from Settings.':'Stored on this device · Copy regular backups from Settings.', style: TextStyle(fontSize: 12,color: saveError?colors.error:colors.onSurfaceVariant)),
+          Row(children:[Icon(saveError?Icons.error_outline:Icons.lock_outline,size:16,color:saveError?colors.error:colors.onSurfaceVariant),const SizedBox(width:8),Expanded(child:Text(saveError?'Local save failed. Copy a backup from Settings.':'Stored on this device · Copy regular backups from Settings.', style: TextStyle(fontSize: 12,color: saveError?colors.error:colors.onSurfaceVariant)))]),
         ]),
       ))),
     );
@@ -182,7 +182,7 @@ class Surface extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(RepwiseTheme.space),
-    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(RepwiseTheme.radius)),
+    decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(RepwiseTheme.radius),border:Border.all(color:Theme.of(context).colorScheme.outlineVariant)),
     child: child,
   );
 }
@@ -205,7 +205,7 @@ class MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Material(color: colors.surface,borderRadius: BorderRadius.circular(16),child: InkWell(
+    return Material(color: colors.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:colors.outlineVariant)),clipBehavior:Clip.antiAlias,child: InkWell(
       borderRadius: BorderRadius.circular(16),onTap:onTap,
       child: Padding(padding: const EdgeInsets.all(14),child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
         Row(children: [Icon(icon,color: colors.primary,size: 20),const Spacer(),const Icon(Icons.add,size: 18)]),
