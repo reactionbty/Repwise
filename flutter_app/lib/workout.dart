@@ -111,7 +111,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         const SizedBox(height:8),
         LinearProgressIndicator(value:draft.total==0?0:draft.completed/draft.total,minHeight:6,borderRadius:BorderRadius.circular(8)),
         const SizedBox(height:20),
-        Row(children:List.generate(draft.exercises.length,(i)=>Expanded(child:Padding(padding:const EdgeInsets.symmetric(horizontal:3),child:ChoiceChip(label:Text('${i+1}'),selected:i==focus,onSelected:(_)=>setState(()=>focus=i)))))),
+        SingleChildScrollView(scrollDirection:Axis.horizontal,child:Row(children:List.generate(draft.exercises.length,(i)=>Padding(padding:const EdgeInsets.only(right:8),child:ChoiceChip(label:Text('${i+1}'),avatar:draft.exercises[i].skipped?const Icon(Icons.remove,size:16):draft.exercises[i].sets.where((s)=>!s.warmup).every((s)=>s.done)?const Icon(Icons.check,size:16):null,selected:i==focus,onSelected:(_)=>setState(()=>focus=i)))))),
         const SizedBox(height:16),
         Text('EXERCISE ${focus+1} OF ${draft.exercises.length}',style:TextStyle(color:c.primary,fontSize:11,fontWeight:FontWeight.w700,letterSpacing:1)),
         const SizedBox(height:6),
@@ -122,10 +122,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           const Row(children:[SizedBox(width:40,child:Text('SET')),Expanded(child:Text('KG',textAlign:TextAlign.center)),Expanded(child:Text('REPS',textAlign:TextAlign.center)),SizedBox(width:48,child:Text('DONE',textAlign:TextAlign.center))]),
           const SizedBox(height:8),
           for(final (i,s) in exercise.sets.indexed)
-            Padding(padding:const EdgeInsets.only(bottom:8),child:Container(padding:const EdgeInsets.all(6),decoration:BoxDecoration(color:c.surface,borderRadius:BorderRadius.circular(12)),child:Row(children:[
+            Padding(padding:const EdgeInsets.only(bottom:8),child:AnimatedContainer(duration:MediaQuery.of(context).disableAnimations?Duration.zero:const Duration(milliseconds:180),padding:const EdgeInsets.all(6),decoration:BoxDecoration(color:s.done?c.primaryContainer:c.surface,borderRadius:BorderRadius.circular(12),border:Border.all(color:s.done?c.primary:c.outlineVariant)),child:Row(children:[
               SizedBox(width:34,child:Text(s.warmup?'W':'${exercise.sets.take(i+1).where((x)=>!x.warmup).length}',textAlign:TextAlign.center)),
-              Expanded(child:TextButton(onPressed:s.done?null:()=>edit(s),child:Text(s.kg.toStringAsFixed(s.kg%1==0?0:1)))),
-              Expanded(child:TextButton(onPressed:s.done?null:()=>edit(s),child:Text('${s.reps}'))),
+              Expanded(child:TextButton(onPressed:s.done?null:()=>edit(s),child:Text(s.kg.toStringAsFixed(s.kg%1==0?0:1),style:s.done?TextStyle(color:c.onPrimaryContainer):null))),
+              Expanded(child:TextButton(onPressed:s.done?null:()=>edit(s),child:Text('${s.reps}',style:s.done?TextStyle(color:c.onPrimaryContainer):null))),
               IconButton.filledTonal(tooltip:s.done?'Undo set':'Complete set',onPressed:()=>complete(s),icon:Icon(s.done?Icons.check_circle:Icons.radio_button_unchecked,color:s.done?c.primary:null)),
             ]))),
           Wrap(spacing:8,runSpacing:8,children:[
@@ -139,6 +139,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
         Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:c.surface,borderRadius:BorderRadius.circular(16)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('REST TIMER',style:TextStyle(color:c.onSurfaceVariant,fontSize:11,letterSpacing:1)),
           Text(clock(draft.remaining),style:t.headlineMedium),
+          const SizedBox(height:8),
+          LinearProgressIndicator(value:(draft.remaining/90).clamp(0.0,1.0).toDouble(),minHeight:5,semanticsLabel:'Rest time remaining'),
+          const SizedBox(height:8),
           Wrap(spacing:8,children:[
             OutlinedButton(onPressed:()=>adjust(-15),child:const Text('−15')),
             FilledButton(onPressed:toggleTimer,child:Text(draft.deadline!=null?'Pause':'Start')),
