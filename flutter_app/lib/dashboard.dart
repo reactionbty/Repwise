@@ -3,6 +3,8 @@ import 'theme.dart';
 import 'workout.dart';
 import 'routine.dart';
 import 'analytics.dart';
+import 'storage.dart';
+import 'package:flutter/services.dart';
 
 class Dashboard extends StatefulWidget {
   const Dashboard({super.key, required this.onSettings});
@@ -12,12 +14,48 @@ class Dashboard extends StatefulWidget {
 }
 class _DashboardState extends State<Dashboard> {
   WorkoutDraft? draft;
+  bool loading=true,blocked=false,saveError=false;
+  Future<void> queue=Future.value();
+  Snapshot get snapshot=>Snapshot(days:days,library:library,history:history,metrics:metrics,cardio:cardio,position:position,cycle:cycle,cycleCompleted:cycleCompleted,draft:draft);
+  @override void initState(){super.initState();load();}
+  void apply(Snapshot x){days..clear()..addAll(x.days);library..clear()..addAll(x.library);history..clear()..addAll(x.history);metrics..clear()..addAll(x.metrics);cardio..clear()..addAll(x.cardio);position=x.position;cycle=x.cycle;cycleCompleted=x.cycleCompleted;draft=x.draft;}
+  Future<void> load() async {
+    try{final raw=await LocalStore.read();if(raw!=null)apply(Snapshot.decode(raw));}
+    catch(_){blocked=true;}
+    if(mounted)setState(()=>loading=false);
+  }
+  void save(){
+    if(blocked||loading)return;
+    final raw=snapshot.encode();
+    queue=queue.then((_)async{try{await LocalStore.write(raw);if(mounted&&saveError)setState(()=>saveError=false);}catch(_){if(mounted)setState(()=>saveError=true);}});
+  }
+  Future<void> backupSettings()async{
+    await showModalBottomSheet<void>(context:context,builder:(ctx)=>SafeArea(child:Column(mainAxisSize:MainAxisSize.min,children:[
+      ListTile(title:const Text('Appearance'),leading:const Icon(Icons.contrast),onTap:(){Navigator.pop(ctx);widget.onSettings();}),
+      ListTile(title:const Text('Copy JSON backup'),leading:const Icon(Icons.copy),onTap:()async{try{final raw=blocked?await LocalStore.read():snapshot.encode();if(raw==null)throw StateError('No backup');await Clipboard.setData(ClipboardData(text:raw));if(ctx.mounted)Navigator.pop(ctx);if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Backup copied. Store it in a safe file.')));}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Could not copy backup')));}}),
+      ListTile(title:const Text('Restore JSON backup'),leading:const Icon(Icons.restore),onTap:(){Navigator.pop(ctx);restore();}),
+    ])));
+  }
+  Future<void> restore()async{
+    final raw=await showDialog<String>(context:context,builder:(_)=>const RestoreDialog());
+    if(raw==null||!mounted)return;
+    try{
+      final candidate=Snapshot.decode(raw);
+      final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Replace local records?'),content:Text('Restore ${candidate.history.length} workouts and ${candidate.cardio.length} cardio entries. The previous local snapshot will be archived.'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Restore'))]));
+      if(ok!=true||!mounted)return;
+      await queue;
+      final previous=await LocalStore.read();
+      if(previous!=null)await LocalStore.archive(previous);
+      await LocalStore.write(candidate.encode());
+      if(mounted)setState((){apply(candidate);blocked=false;saveError=false;});
+    }catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Restore failed. Existing records were not replaced in memory.')));}
+  }
   final days=defaultRoutine();
   final library=defaultLibrary();
   final history=<WorkoutDraft>[];
   final metrics=<MetricLog>[];
   final cardio=<CardioLog>[];
-  Future<void> openLog(String kind) async {await Navigator.push<void>(context,MaterialPageRoute(builder:(_)=>LogScreen(metrics:metrics,cardio:cardio,initial:kind)));if(mounted)setState((){});}
+  Future<void> openLog(String kind) async {await Navigator.push<void>(context,MaterialPageRoute(builder:(_)=>LogScreen(metrics:metrics,cardio:cardio,initial:kind)));if(mounted){setState((){});save();}}
   void openAnalytics(String name){final Widget screen=switch(name){'History'=>HistoryScreen(history:history,cardio:cardio,metrics:metrics),'Records'=>RecordsScreen(history:history),_=>ProgressScreen(history:history,metrics:metrics,cardio:cardio)};Navigator.push<void>(context,MaterialPageRoute(builder:(_)=>screen));}
   int position=0,cycle=1,cycleCompleted=0;
   RoutineDay get day=>days[position];
@@ -26,13 +64,14 @@ class _DashboardState extends State<Dashboard> {
   Future<void> openRoutine() async {
     if(draft!=null){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Finish the active workout before editing the routine.')));return;}
     await Navigator.push<void>(context,MaterialPageRoute(builder:(_)=>RoutineScreen(days:days,library:library,position:position)));
-    if(mounted)setState((){});
+    if(mounted){setState((){});save();}
   }
   Future<void> openWorkout() async {
-    if(day.exercises.isEmpty){final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Complete recovery?'),content:const Text('Advance to your next training day.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Complete'))]));if(mounted&&ok==true)setState(advance);return;}
+    if(day.exercises.isEmpty){final ok=await showDialog<bool>(context:context,builder:(c)=>AlertDialog(title:const Text('Complete recovery?'),content:const Text('Advance to your next training day.'),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Complete'))]));if(mounted&&ok==true){setState(advance);save();}return;}
     draft ??= day.start();
-    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => WorkoutScreen(draft:draft!)));
-    if(mounted)setState((){if(draft?.finished==true){history.add(draft!);cycleCompleted++;advance();}});
+    save();
+    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => WorkoutScreen(draft:draft!,onChanged:save)));
+    if(mounted){setState((){if(draft?.finished==true){history.add(draft!);cycleCompleted++;advance();}});save();}
   }
   void pending(BuildContext context, String feature) {
     showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(
@@ -49,6 +88,8 @@ class _DashboardState extends State<Dashboard> {
 
   @override
   Widget build(BuildContext context) {
+    if(loading)return const Scaffold(body:Center(child:CircularProgressIndicator()));
+    if(blocked)return Scaffold(body:SafeArea(child:Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Text('Saved data could not be read. Writes are disabled to protect it.'),FilledButton(onPressed:backupSettings,child:const Text('Backup and restore'))])))));
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final now = DateTime.now();
@@ -69,7 +110,7 @@ class _DashboardState extends State<Dashboard> {
               Text('${weekdays[now.weekday-1]}, ${now.day} ${months[now.month-1]}', style: TextStyle(color: colors.onSurfaceVariant)),
               Text('repwise.', style: theme.textTheme.headlineMedium),
             ])),
-            IconButton(tooltip: 'Appearance', onPressed: widget.onSettings, icon: const Icon(Icons.settings_outlined)),
+            IconButton(tooltip: 'Settings', onPressed: backupSettings, icon: const Icon(Icons.settings_outlined)),
           ]),
           const SizedBox(height: 20),
           Surface(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -129,7 +170,7 @@ class _DashboardState extends State<Dashboard> {
               child: ListTile(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), leading: Icon(item.$2,color: colors.primary), title: Text(item.$1), trailing: const Icon(Icons.chevron_right), onTap: item.$1=='My routine'?openRoutine:() => openAnalytics(item.$1)),
             )),
           const SizedBox(height: 8),
-          Text('Records are stored in memory only. Export and persistent storage are not yet available.', style: TextStyle(fontSize: 12,color: colors.onSurfaceVariant)),
+          Text(saveError?'Local save failed. Copy a backup from Settings.':'Stored on this device · Copy regular backups from Settings.', style: TextStyle(fontSize: 12,color: saveError?colors.error:colors.onSurfaceVariant)),
         ]),
       ))),
     );
@@ -183,4 +224,14 @@ class Stat extends StatelessWidget {
     Text(value,style: Theme.of(context).textTheme.titleLarge),
     Text(label,style: TextStyle(fontSize: 11,color: Theme.of(context).colorScheme.onSurfaceVariant)),
   ]);
+}
+
+class RestoreDialog extends StatefulWidget{
+ const RestoreDialog({super.key});
+ @override State<RestoreDialog> createState()=>_RestoreDialogState();
+}
+class _RestoreDialogState extends State<RestoreDialog>{
+ final controller=TextEditingController();
+ @override void dispose(){controller.dispose();super.dispose();}
+ @override Widget build(BuildContext context)=>AlertDialog(title:const Text('Restore Flutter backup'),content:TextField(controller:controller,maxLines:5,decoration:const InputDecoration(hintText:'Paste Repwise Flutter JSON')),actions:[TextButton(onPressed:()=>Navigator.pop(context),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(context,controller.text),child:const Text('Validate'))]);
 }
