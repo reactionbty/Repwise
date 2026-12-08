@@ -1,9 +1,20 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'workout.dart';
 
-class Dashboard extends StatelessWidget {
+class Dashboard extends StatefulWidget {
   const Dashboard({super.key, required this.onSettings});
   final VoidCallback onSettings;
+  @override
+  State<Dashboard> createState()=>_DashboardState();
+}
+class _DashboardState extends State<Dashboard> {
+  WorkoutDraft? draft;
+  Future<void> openWorkout() async {
+    draft ??= WorkoutDraft.initial();
+    await Navigator.push<void>(context, MaterialPageRoute(builder: (_) => WorkoutScreen(draft:draft!)));
+    if(mounted)setState((){});
+  }
   void pending(BuildContext context, String feature) {
     showModalBottomSheet<void>(context: context, builder: (context) => SafeArea(
       child: Padding(padding: const EdgeInsets.all(24), child: Column(
@@ -33,7 +44,7 @@ class Dashboard extends StatelessWidget {
               Text('${weekdays[now.weekday-1]}, ${now.day} ${months[now.month-1]}', style: TextStyle(color: colors.onSurfaceVariant)),
               Text('repwise.', style: theme.textTheme.headlineMedium),
             ])),
-            IconButton(tooltip: 'Appearance', onPressed: onSettings, icon: const Icon(Icons.settings_outlined)),
+            IconButton(tooltip: 'Appearance', onPressed: widget.onSettings, icon: const Icon(Icons.settings_outlined)),
           ]),
           const SizedBox(height: 20),
           Surface(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -45,12 +56,12 @@ class Dashboard extends StatelessWidget {
             Row(children: [
               SizedBox(width: 100, height: 100, child: Stack(alignment: Alignment.center, children: [
                 for (final size in [100.0, 76.0, 52.0])
-                  SizedBox.square(dimension: size, child: CircularProgressIndicator(value: 0, strokeWidth: 7, backgroundColor: colors.outlineVariant)),
-                const Text('0%', style: TextStyle(fontWeight: FontWeight.w700)),
+                  SizedBox.square(dimension: size, child: CircularProgressIndicator(value: size==100 ? (draft?.completed??0)/(draft?.total??9) : 0, strokeWidth: 7, backgroundColor: colors.outlineVariant)),
+                Text('${((draft?.completed??0)/(draft?.total??9)*100).round()}%', style: const TextStyle(fontWeight: FontWeight.w700)),
               ])),
               const SizedBox(width: 16),
-              const Expanded(child: Column(children: [
-                ProgressMetric(label:'Working sets', value:'0/9'),
+              Expanded(child: Column(children: [
+                ProgressMetric(label:'Working sets', value:'${draft?.completed??0}/${draft?.total??9}', fraction:(draft?.completed??0)/(draft?.total??9)),
                 SizedBox(height: 10),
                 ProgressMetric(label:'Cycle', value:'0/4'),
                 SizedBox(height: 10),
@@ -58,7 +69,7 @@ class Dashboard extends StatelessWidget {
               ])),
             ]),
             const SizedBox(height: 20),
-            SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: () => pending(context,'Workout logging'), icon: const Icon(Icons.play_arrow_rounded), label: const Text('Start workout'))),
+            SizedBox(width: double.infinity, child: FilledButton.icon(onPressed: draft?.finished==true?null:openWorkout, icon: const Icon(Icons.play_arrow_rounded), label: Text(draft?.finished==true?'Workout finished':draft==null?'Start workout':'Resume workout'))),
           ])),
           const SizedBox(height: 12),
           Row(children: [
@@ -109,13 +120,14 @@ class Surface extends StatelessWidget {
   );
 }
 class ProgressMetric extends StatelessWidget {
-  const ProgressMetric({super.key, required this.label, required this.value});
+  const ProgressMetric({super.key, required this.label, required this.value,this.fraction=0});
   final String label, value;
+  final double fraction;
   @override
   Widget build(BuildContext context) => Column(children: [
     Row(children: [Expanded(child: Text(label, style: const TextStyle(fontSize: 12))), Text(value, style: const TextStyle(fontSize: 12,fontWeight: FontWeight.w600))]),
     const SizedBox(height: 5),
-    LinearProgressIndicator(value: 0, minHeight: 5, borderRadius: BorderRadius.circular(8)),
+    LinearProgressIndicator(value: fraction, minHeight: 5, borderRadius: BorderRadius.circular(8)),
   ]);
 }
 class MetricTile extends StatelessWidget {
