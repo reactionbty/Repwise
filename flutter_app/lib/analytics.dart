@@ -69,13 +69,13 @@ class HistoryScreen extends StatelessWidget{
  final List<MetricLog> metrics;
  @override Widget build(BuildContext context)=>DefaultTabController(length:3,child:Scaffold(appBar:AppBar(title:const Text('History'),bottom:const TabBar(tabs:[Tab(text:'Workouts'),Tab(text:'Cardio'),Tab(text:'Body')])),body:TabBarView(children:[
  ListView(padding:const EdgeInsets.all(16),children:[
- if(history.isEmpty)const ListTile(title:Text('No completed workouts yet')),
+ if(history.isEmpty)const EmptyHistory(icon:Icons.fitness_center,title:'No completed workouts yet',description:'Finish a workout to see your training history here.'),
  for(final w in history.reversed)Card(child:ExpansionTile(title:Text(w.name),subtitle:Text('${dateLabel(w.started)} · ${w.completed} sets · ${number(volume(w))} kg volume'),children:[
  for(final e in w.exercises)ListTile(title:Text(e.name),subtitle:Text(e.skipped?'Skipped':e.sets.where((s)=>s.done).map((s)=>'${s.warmup?'Warm-up: ':''}${number(s.kg)} kg × ${s.reps}').join('  ·  '))),
  ])),
  ]),
- ListView(children:[if(cardio.isEmpty)const ListTile(title:Text('No cardio logged yet')),for(final c in (cardio.toList()..sort((a,b)=>b.date.compareTo(a.date))))ListTile(leading:const Icon(Icons.directions_run),title:Text('${c.kind} · ${number(c.km)} km'),subtitle:Text('${dateLabel(c.date)} · ${c.pace}'))]),
- ListView(children:[if(metrics.isEmpty)const ListTile(title:Text('No body measurements yet')),for(final m in (metrics.toList()..sort((a,b)=>b.date.compareTo(a.date))))ListTile(title:Text(m.kind),subtitle:Text(dateLabel(m.date)),trailing:Text('${number(m.value)} ${m.kind=='Body weight'?'kg':'cm'}'))]),
+ ListView(children:[if(cardio.isEmpty)const EmptyHistory(icon:Icons.directions_run,title:'No cardio logged yet',description:'Log a run, walk or ride from the dashboard.'),for(final c in (cardio.toList()..sort((a,b)=>b.date.compareTo(a.date))))ListTile(leading:const Icon(Icons.directions_run),title:Text('${c.kind} · ${number(c.km)} km'),subtitle:Text('${dateLabel(c.date)} · ${c.pace}'))]),
+ ListView(children:[if(metrics.isEmpty)const EmptyHistory(icon:Icons.monitor_weight_outlined,title:'No body measurements yet',description:'Log your first measurement from the dashboard.'),for(final m in (metrics.toList()..sort((a,b)=>b.date.compareTo(a.date))))ListTile(title:Text(m.kind),subtitle:Text(dateLabel(m.date)),trailing:Text('${number(m.value)} ${m.kind=='Body weight'?'kg':'cm'}'))]),
  ])));
 }
 class RecordsScreen extends StatelessWidget{
@@ -86,7 +86,7 @@ class RecordsScreen extends StatelessWidget{
  for(final w in history){for(final e in w.exercises.where((e)=>!e.skipped)){for(final s in e.sets.where((s)=>s.done&&!s.warmup)){final prev=best[e.name];if(prev==null||s.kg>prev.kg||(s.kg==prev.kg&&s.reps>prev.reps))best[e.name]=s;}}}
  return Scaffold(appBar:AppBar(title:const Text('Personal records')),body:ListView(padding:const EdgeInsets.all(16),children:[
  const Text('Heaviest completed working set per exercise; ties use higher reps.'),
- if(best.isEmpty)const ListTile(title:Text('Complete a workout to see records')),
+ if(best.isEmpty)const EmptyHistory(icon:Icons.emoji_events_outlined,title:'No records yet',description:'Complete working sets to establish your personal records.'),
  for(final name in (best.keys.toList()..sort()))Card(child:ListTile(leading:const Icon(Icons.emoji_events_outlined),title:Text(name),subtitle:const Text('Best logged set'),trailing:Text('${number(best[name]!.kg)} kg × ${best[name]!.reps}'))),
  ]));
  }
@@ -112,6 +112,20 @@ class ProgressScreen extends StatelessWidget{
  const SizedBox(height:16),Text('Running',style:Theme.of(context).textTheme.titleLarge),
  ListTile(title:const Text('Total distance'),trailing:Text('${number(runs.fold(0.0,(n,r)=>n+r.km))} km')),
  if(runs.isNotEmpty)ListTile(title:const Text('Longest run'),trailing:Text('${number(runs.map((r)=>r.km).reduce((a,b)=>a>b?a:b))} km')),
+ ]));
+ }
+}
+
+class EmptyHistory extends StatelessWidget {
+ const EmptyHistory({super.key,required this.icon,required this.title,required this.description});
+ final IconData icon;
+ final String title,description;
+ @override Widget build(BuildContext context){
+ final theme=Theme.of(context);
+ return Padding(padding:const EdgeInsets.symmetric(horizontal:24,vertical:40),child:Column(children:[
+ Icon(icon,size:44,color:theme.colorScheme.primary),
+ const SizedBox(height:16),Text(title,style:theme.textTheme.titleMedium,textAlign:TextAlign.center),
+ const SizedBox(height:8),Text(description,style:TextStyle(color:theme.colorScheme.onSurfaceVariant),textAlign:TextAlign.center),
  ]));
  }
 }
